@@ -1,29 +1,31 @@
 ﻿using System;
 using System.Collections.Specialized;
+using System.IO;
 using System.Net;
 using System.Text;
 using System.Web;
+using Microsoft.AspNetCore.Http;
 
 namespace BanklinksDotNet
 {
     public class HttpParameterParser
     {
-        private static byte[] GetRequestBytes(HttpRequest request)
+        private static byte[] GetRequestBytes(Microsoft.AspNetCore.Http.HttpRequest request)
         {
-            request.InputStream.Position = 0;
-            var bytes = request.BinaryRead((int)request.InputStream.Length);
-            request.InputStream.Position = 0; 
-
-            return bytes;
+            request.Body.Position = 0;
+            using var memoryStream = new MemoryStream();
+            request.Body.CopyTo(memoryStream);
+            request.Body.Position = 0;
+            return memoryStream.ToArray();
         }
 
-        public virtual NameValueCollection GetRequestParameters(HttpRequest request, string encodingString)
+        public virtual NameValueCollection GetRequestParameters(Microsoft.AspNetCore.Http.HttpRequest request, string encodingString)
         {
             Encoding encoding = Encoding.GetEncoding(encodingString);
 
-            string queryString = request.HttpMethod == WebRequestMethods.Http.Post
+            string queryString = request.Method == WebRequestMethods.Http.Post
                 ? encoding.GetString(GetRequestBytes(request))
-                : new Uri(request.Url, request.RawUrl).Query;
+                : request.QueryString.ToString();
 
             return HttpUtility.ParseQueryString(queryString, encoding);
         }

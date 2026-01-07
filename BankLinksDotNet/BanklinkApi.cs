@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
-using System.Web;
+using Microsoft.AspNetCore.Http;
 using BanklinksDotNet.Exceptions;
 using BanklinksDotNet.ProviderBase;
 
